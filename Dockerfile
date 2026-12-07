@@ -11,16 +11,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install system dependencies required by Playwright Chromium
+# Install system dependencies required by Playwright's Node driver & Chromium
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
+    libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt && \
-    playwright install chromium --with-deps
+    playwright install-deps chromium && \
+    playwright install chromium
 
 # Copy application source
 COPY app ./app
