@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mock Campus Assessment & Registration Form</title>
+    <style>
+        body { font-family: Roboto, Arial, sans-serif; background: #ede7f6; padding: 20px; }
+        .form-card { background: white; max-width: 640px; margin: 0 auto; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+        .header { border-top: 10px solid #673ab7; margin-bottom: 20px; padding-top: 10px; }
+        div[role="listitem"] { margin-bottom: 24px; border: 1px solid #dadce0; border-radius: 8px; padding: 16px; }
+        div[role="heading"] { font-size: 16px; font-weight: 500; margin-bottom: 12px; }
+        .required-star { color: #d93025; }
+        .radio-option, .checkbox-option { display: flex; align-items: center; margin-bottom: 8px; cursor: pointer; }
+        div[role="radio"], div[role="checkbox"] { width: 18px; height: 18px; border: 2px solid #5f6368; border-radius: 50%; margin-right: 10px; display: inline-block; }
+        div[role="checkbox"] { border-radius: 2px; }
+        div[aria-checked="true"] { background: #673ab7; border-color: #673ab7; }
+        input[type="text"], input[type="date"], textarea { width: 100%; padding: 8px; border: 1px solid #dadce0; border-radius: 4px; box-sizing: border-box; }
+        .btn { background: #673ab7; color: white; padding: 10px 24px; border-radius: 4px; border: none; cursor: pointer; font-weight: 500; }
+        div[role="listbox"] { border: 1px solid #dadce0; padding: 8px 12px; border-radius: 4px; cursor: pointer; user-select: none; }
+        .dropdown-menu { display: none; margin-top: 4px; border: 1px solid #dadce0; border-radius: 4px; background: white; }
+        .dropdown-menu.open { display: block; }
+        div[role="option"] { padding: 8px 12px; cursor: pointer; }
+        div[role="option"]:hover { background: #f1f3f4; }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <div class="header">
+            <h1 class="F9yp7e">Annual Campus Placement & Technical Assessment</h1>
+            <p>Please complete all sections carefully.</p>
+        </div>
+
+        <form id="mock-form">
+            <!-- 1. Short Text: Register Number -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>University Register Number</span> <span class="required-star">*</span>
+                </div>
+                <input type="text" name="reg_no" placeholder="Your answer" />
+            </div>
+
+            <!-- 2. Short Text: Official Email -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>Official College Email ID</span> <span class="required-star">*</span>
+                </div>
+                <input type="text" name="email" placeholder="Your answer" />
+            </div>
+
+            <!-- 3. Radio Group: Department -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>Select Department</span> <span class="required-star">*</span>
+                </div>
+                <div role="radiogroup">
+                    <div class="radio-option">
+                        <div role="radio" data-value="Mechanical Engineering" aria-checked="false"></div>
+                        <span>Mechanical Engineering</span>
+                    </div>
+                    <div class="radio-option">
+                        <div role="radio" data-value="Computer Science and Engineering" aria-checked="false"></div>
+                        <span>Computer Science and Engineering</span>
+                    </div>
+                    <div class="radio-option">
+                        <div role="radio" data-value="Civil Engineering" aria-checked="false"></div>
+                        <span>Civil Engineering</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Dropdown: Branch Code -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>Branch Short Code</span> <span class="required-star">*</span>
+                </div>
+                <div role="listbox" id="branch-select" aria-expanded="false" onclick="toggleDropdown()">
+                    <span id="selected-branch-label">Choose</span>
+                </div>
+                <div class="dropdown-menu" id="branch-dropdown-menu">
+                    <div role="option" data-value="IT" onclick="selectOpt('IT')">IT</div>
+                    <div role="option" data-value="CSE" onclick="selectOpt('CSE')">CSE</div>
+                    <div role="option" data-value="ECE" onclick="selectOpt('ECE')">ECE</div>
+                    <div role="option" data-value="MECH" onclick="selectOpt('MECH')">MECH</div>
+                </div>
+            </div>
+
+            <!-- 5. Academic MCQ (Radio): Python Async Keyword -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>In Python, which keyword defines an asynchronous function?</span> <span class="required-star">*</span>
+                </div>
+                <div role="radiogroup">
+                    <div class="radio-option">
+                        <div role="radio" data-value="def" aria-checked="false"></div>
+                        <span>def</span>
+                    </div>
+                    <div class="radio-option">
+                        <div role="radio" data-value="async def" aria-checked="false"></div>
+                        <span>async def</span>
+                    </div>
+                    <div class="radio-option">
+                        <div role="radio" data-value="coroutine" aria-checked="false"></div>
+                        <span>coroutine</span>
+                    </div>
+                    <div class="radio-option">
+                        <div role="radio" data-value="thread" aria-checked="false"></div>
+                        <span>thread</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Checkbox: Frameworks Known -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>Select Web Frameworks you have experience with:</span>
+                </div>
+                <div class="checkbox-option">
+                    <div role="checkbox" data-answer-value="FastAPI" aria-checked="false"></div>
+                    <span>FastAPI</span>
+                </div>
+                <div class="checkbox-option">
+                    <div role="checkbox" data-answer-value="Django" aria-checked="false"></div>
+                    <span>Django</span>
+                </div>
+                <div class="checkbox-option">
+                    <div role="checkbox" data-answer-value="Express.js" aria-checked="false"></div>
+                    <span>Express.js</span>
+                </div>
+            </div>
+
+            <!-- 7. Paragraph: Technical Statement -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>Brief Career Summary / Aspirations</span>
+                </div>
+                <textarea rows="3" placeholder="Your answer"></textarea>
+            </div>
+
+            <!-- 8. Date of Birth -->
+            <div role="listitem">
+                <div role="heading" aria-level="2">
+                    <span>Date of Birth</span>
+                </div>
+                <input type="date" />
+            </div>
+
+            <!-- Navigation Controls -->
+            <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+                <div role="button" class="btn" id="submit-button" onclick="submitForm()">Submit</div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function toggleDropdown(forceOpen) {
+            var menu = document.getElementById('branch-dropdown-menu');
+            var lb = document.getElementById('branch-select');
+            var shouldOpen = forceOpen !== undefined ? forceOpen : !menu.classList.contains('open');
+            if (shouldOpen) {
+                menu.classList.add('open');
+                lb.setAttribute('aria-expanded', 'true');
+            } else {
+                menu.classList.remove('open');
+                lb.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                toggleDropdown(false);
+            }
+        });
+
+        function selectOpt(val) {
+            document.getElementById('selected-branch-label').innerText = val;
+            toggleDropdown(false);
+        }
+
+        // Toggle radio check state on click
+        document.querySelectorAll('div[role="radio"]').forEach(function(r) {
+            r.addEventListener('click', function() {
+                var group = r.closest('div[role="radiogroup"]');
+                if (group) {
+                    group.querySelectorAll('div[role="radio"]').forEach(function(other) {
+                        other.setAttribute('aria-checked', 'false');
+                    });
+                }
+                r.setAttribute('aria-checked', 'true');
+            });
+        });
+
+        // Toggle checkbox check state on click
+        document.querySelectorAll('div[role="checkbox"]').forEach(function(cb) {
+            cb.addEventListener('click', function() {
+                var checked = cb.getAttribute('aria-checked') === 'true';
+                cb.setAttribute('aria-checked', checked ? 'false' : 'true');
+            });
+        });
+
+        function submitForm() {
+            alert('Form submitted!');
+        }
+    </script>
+</body>
+</html>
+

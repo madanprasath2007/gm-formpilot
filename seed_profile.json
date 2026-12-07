@@ -1,0 +1,299 @@
+[
+  {
+    "field_key": "full_name",
+    "display_name": "Full Name",
+    "aliases": [
+      "full name",
+      "name",
+      "name of the student",
+      "student name",
+      "candidate name",
+      "candidate full name",
+      "applicant name",
+      "your name",
+      "enter your name",
+      "participant name",
+      "name in block letters",
+      "student full name"
+    ],
+    "field_value": "Alex Chen",
+    "category": "personal"
+  },
+  {
+    "field_key": "first_name",
+    "display_name": "First Name",
+    "aliases": [
+      "first name",
+      "given name",
+      "forename",
+      "first_name",
+      "fname"
+    ],
+    "field_value": "Alex",
+    "category": "personal"
+  },
+  {
+    "field_key": "last_name",
+    "display_name": "Last Name",
+    "aliases": [
+      "last name",
+      "surname",
+      "family name",
+      "last_name",
+      "lname"
+    ],
+    "field_value": "Chen",
+    "category": "personal"
+  },
+  {
+    "field_key": "register_number",
+    "display_name": "Register Number",
+    "aliases": [
+      "register number",
+      "registration number",
+      "reg no",
+      "registration no",
+      "reg. no",
+      "reg_no",
+      "register no",
+      "university register number",
+      "univ reg no",
+      "reg number",
+      "university reg no",
+      "hall ticket number",
+      "hall ticket no"
+    ],
+    "field_value": "311521104088",
+    "category": "academic"
+  },
+  {
+    "field_key": "roll_number",
+    "display_name": "Roll Number",
+    "aliases": [
+      "roll number",
+      "roll no",
+      "roll_no",
+      "roll. no",
+      "class roll no",
+      "student id",
+      "student id no",
+      "student id number",
+      "admission number",
+      "adm no",
+      "enrollment number",
+      "enrollment no",
+      "college roll no"
+    ],
+    "field_value": "21CS088",
+    "category": "academic"
+  },
+  {
+    "field_key": "department",
+    "display_name": "Department (Full)",
+    "aliases": [
+      "department",
+      "dept",
+      "dept.",
+      "department name",
+      "name of the department",
+      "branch full name",
+      "department of",
+      "academic department",
+      "discipline"
+    ],
+    "field_value": "Computer Science and Engineering",
+    "category": "academic"
+  },
+  {
+    "field_key": "branch",
+    "display_name": "Branch (Short Code)",
+    "aliases": [
+      "branch",
+      "branch code",
+      "branch name",
+      "stream",
+      "course code",
+      "specialization",
+      "dept code",
+      "major",
+      "program"
+    ],
+    "field_value": "CSE",
+    "category": "academic"
+  },
+  {
+    "field_key": "year_of_study",
+    "display_name": "Year of Study",
+    "aliases": [
+      "year of study",
+      "current year",
+      "year",
+      "academic year",
+      "class year",
+      "studying year",
+      "present year of study",
+      "year (i/ii/iii/iv)",
+      "year of graduation"
+    ],
+    "field_value": "3rd Year",
+    "category": "academic"
+  },
+  {
+    "field_key": "semester",
+    "display_name": "Semester",
+    "aliases": [
+      "semester",
+      "sem",
+      "current semester",
+      "term",
+      "semester (1-8)",
+      "present semester",
+      "current sem"
+    ],
+    "field_value": "6th Semester",
+    "category": "academic"
+  },
+  {
+    "field_key": "section",
+    "display_name": "Section",
+    "aliases": [
+      "section",
+      "sec",
+      "class section",
+      "division",
+      "div",
+      "batch",
+      "class div"
+    ],
+    "field_value": "B",
+    "category": "academic"
+  },
+  {
+    "field_key": "college_name",
+    "display_name": "College / Institute Name",
+    "aliases": [
+      "college name",
+      "institution",
+      "college",
+      "institute name",
+      "name of the institution",
+      "name of college",
+      "university",
+      "school/college name",
+      "organization name",
+      "campus name"
+    ],
+    "field_value": "National Institute of Technology",
+    "category": "academic"
+  },
+  {
+    "field_key": "official_email",
+    "display_name": "Official Email",
+    "aliases": [
+      "official email",
+      "college email",
+      "institutional email",
+      "edu email",
+      "university email id",
+      "campus email",
+      "college email id",
+      "institutional mail id",
+      "academic email"
+    ],
+    "field_value": "alex.chen.21cs@nit.edu",
+    "category": "contact"
+  },
+  {
+    "field_key": "personal_email",
+    "display_name": "Personal Email",
+    "aliases": [
+      "personal email",
+      "email address",
+      "email",
+      "e-mail",
+      "mail id",
+      "primary email",
+      "email id",
+      "your email",
+      "enter email"
+    ],
+    "field_value": "alexchen.dev@gmail.com",
+    "category": "contact"
+  },
+  {
+    "field_key": "mobile_number",
+    "display_name": "Mobile Number",
+    "aliases": [
+      "mobile number",
+      "phone number",
+      "contact number",
+      "mobile no",
+      "phone no",
+      "whatsapp number",
+      "cell no",
+      "phone",
+      "mobile",
+      "contact no",
+      "whatsapp no",
+      "telephone number"
+    ],
+    "field_value": "+1-555-019-2834",
+    "category": "contact"
+  },
+  {
+    "field_key": "gender",
+    "display_name": "Gender",
+    "aliases": [
+      "gender",
+      "sex"
+    ],
+    "field_value": "Male",
+    "category": "personal"
+  },
+  {
+    "field_key": "date_of_birth",
+    "display_name": "Date of Birth",
+    "aliases": [
+      "date of birth",
+      "dob",
+      "birth date",
+      "d.o.b",
+      "d.o.b.",
+      "birthdate",
+      "date of birth (dd/mm/yyyy)"
+    ],
+    "field_value": "2003-08-15",
+    "category": "personal"
+  },
+  {
+    "field_key": "blood_group",
+    "display_name": "Blood Group",
+    "aliases": [
+      "blood group",
+      "blood type",
+      "bld grp",
+      "blood grp",
+      "bg"
+    ],
+    "field_value": "O+",
+    "category": "personal"
+  },
+  {
+    "field_key": "residence_type",
+    "display_name": "Residence Type",
+    "aliases": [
+      "residence type",
+      "hosteller / day scholar",
+      "dayscholar / hosteller",
+      "accommodation",
+      "residence",
+      "residential status",
+      "day scholar or hosteller",
+      "hosteler / day scholar",
+      "stay type"
+    ],
+    "field_value": "Day Scholar",
+    "category": "academic"
+  }
+]
+

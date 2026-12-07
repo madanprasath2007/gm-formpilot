@@ -1,0 +1,16 @@
+{
+  "appId": "com.gmformpilot.app",
+  "appName": "GM FormPilot",
+  "webDir": "static",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "http://10.27.148.207:8000",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}
+

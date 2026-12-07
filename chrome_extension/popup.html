@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OmniForm AI</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            width: 330px;
+            padding: 16px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 14px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-weight: 600;
+        }
+        .status-badge.offline {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        .card-row:last-child { margin-bottom: 0; }
+        .card-label { color: #94a3b8; }
+        .card-val { font-weight: 600; color: #e2e8f0; }
+        .btn-primary {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: opacity 0.15s ease;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+        .btn-secondary {
+            width: 100%;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.15s ease;
+        }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <span>⚡</span> OmniForm AI
+        </div>
+        <div id="status-badge" class="status-badge offline">
+            <span class="dot"></span>
+            <span id="status-text">Connecting...</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-row">
+            <span class="card-label">Active Model:</span>
+            <span id="val-model" class="card-val">Detecting...</span>
+        </div>
+        <div class="card-row">
+            <span class="card-label">SQLite Engine:</span>
+            <span id="val-db" class="card-val">WAL Mode</span>
+        </div>
+        <div class="card-row">
+            <span class="card-label">Profile Fields:</span>
+            <span id="val-profiles" class="card-val">18 Seeded</span>
+        </div>
+        <div class="card-row">
+            <span class="card-label">QA Cache:</span>
+            <span id="val-cache" class="card-val">0ms Memory</span>
+        </div>
+    </div>
+
+    <button id="btn-trigger-autofill" class="btn-primary">
+        <span>⚡</span> Run Auto-Fill on Active Tab
+    </button>
+    <button id="btn-open-login" class="btn-secondary" style="margin-bottom: 8px;">
+        <span>🔑</span> Google Workspace Sign-In
+    </button>
+    <button id="btn-open-dashboard" class="btn-secondary">
+        <span>📊</span> Backend API Docs
+    </button>
+
+    <script src="popup.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,15 @@
+{
+  "name": "gm-formpilot",
+  "version": "1.0.0",
+  "description": "GM FormPilot - Autonomous Google Forms Auto-Filler & Hybrid MCQ Solver",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/cli": "^8.6.0",
+    "@capacitor/core": "^8.6.0"
+  }
+}

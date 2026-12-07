@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <!-- Mobile PWA & Apple Web App Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GM FormPilot">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
+
+    <title>GM FormPilot — Autonomous Command Center</title>
+    <!-- Fonts: Plus Jakarta Sans & Inter (Google Stitch Design System) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    },
+                    colors: {
+                        slate: { 950: '#020617', 900: '#0b112c', 850: '#0f1738', 800: '#1e293b', 700: '#334155' },
+                        brand: { 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' },
+                        stitch: {
+                            surface: '#0b112c',
+                            primary: '#c0c1ff',
+                            primaryContainer: '#6366f1',
+                            electricViolet: '#8b5cf6',
+                            emerald: '#10b981',
+                            cyan: '#06b6d4'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Lucide Icons & QR Code Generator for Mobile Connect -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        code, pre, .font-mono { font-family: 'Fira Code', monospace; }
+        .glass-card { background: rgba(11, 17, 44, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(99, 102, 241, 0.18); }
+        .glass-nav { background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-bottom: 1px solid rgba(99, 102, 241, 0.15); }
+        .tab-btn.active { color: #c0c1ff; border-bottom: 2px solid #8b5cf6; background: rgba(99, 102, 241, 0.12); }
+        .mobile-nav-btn.active { color: #c0c1ff; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        .safe-area-pb { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+
+        /* Google Stitch Signature HUD Glows */
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.65; transform: scale(0.97); }
+        }
+        .animate-pulse-glow {
+            animation: pulse-subtle 2.2s infinite ease-in-out;
+        }
+        .hero-glow-border {
+            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), 0 0 28px -4px rgba(99, 102, 241, 0.35);
+        }
+        .hud-grid-pattern {
+            background-image: radial-gradient(rgba(192, 193, 255, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Ambient Lighting Background */
+        .ambient-mesh {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100vw;
+            max-width: 1200px;
+            height: 480px;
+            background: radial-gradient(circle at 50% 30%, rgba(99, 102, 241, 0.12) 0%, rgba(16, 185, 129, 0.04) 40%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Modern iOS-Style Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .toggle-track {
+            width: 36px;
+            height: 20px;
+            background-color: #334155;
+            border-radius: 9999px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .toggle-track:after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background-color: #ffffff;
+            border-radius: 9999px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+        input:checked + .toggle-track {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+        input:checked + .toggle-track:after {
+            transform: translateX(16px);
+        }
+
+        /* Button Press Micro-interaction */
+        .btn-interactive {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-interactive:active {
+            transform: scale(0.97);
+        }
+
+        /* Card Hover Glow */
+        .card-glow {
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-glow:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 4px 20px -2px rgba(99, 102, 241, 0.12);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col pb-20 md:pb-0 relative overflow-x-hidden">
+    <!-- Ambient Lighting Element -->
+    <div class="ambient-mesh"></div>
+
+    <!-- ====================================================================== -->
+    <!-- TOP TELEMETRY BAR (PERSISTENT) -->
+    <!-- ====================================================================== -->
+    <header class="glass-nav sticky top-0 z-40 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <!-- Brand & Slogan -->
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                <i data-lucide="zap" class="w-6 h-6 text-white fill-current"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">GM FormPilot</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">v1.0 Mobile</span>
+                </div>
+                <p class="text-xs text-slate-400">Autonomous Google Forms Auto-Filler & Hybrid MCQ Solver</p>
+            </div>
+        </div>
+
+        <!-- Telemetry Status Pills -->
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+            <!-- Ollama Model Selector & Live Status -->
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+                <span id="ollama-pulse" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-sm shadow-emerald-500"></span>
+                <span class="text-slate-400 font-medium">Ollama:</span>
+                <select id="select-active-model" class="bg-transparent text-slate-200 font-semibold outline-none cursor-pointer">
+                    <option value="detecting">Detecting models...</option>
+                </select>
+            </div>
+
+            <!-- Cloud Fallback Badge -->
+            <div id="badge-cloud-status" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
+                <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span id="label-cloud-status">Cloud Fallback Ready</span>
+            </div>
+
+            <!-- WebSocket Connection Status -->
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+                <span id="ws-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="ws-status-text" class="text-slate-300 font-medium">Live WS Online</span>
+            </div>
+
+            <!-- One-Click Persistent Chromium Login -->
+            <button id="btn-top-login" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 border border-indigo-500/40 font-medium transition-colors shadow-sm">
+                <i data-lucide="key" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Open Browser Login</span>
+            </button>
+
+            <!-- Audio Feedback Toggle Button -->
+            <button id="btn-top-audio-toggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 font-medium transition-colors shadow-sm cursor-pointer" title="Toggle audio feedback">
+                <i id="icon-top-audio" data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span id="label-top-audio">Sound: ON</span>
+            </button>
+
+            <!-- Mobile App & QR Connect Button (Desktop/Tablet only) -->
+            <button id="btn-top-mobile-connect" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-medium transition-colors shadow-sm cursor-pointer">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>📱 Mobile App</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ====================================================================== -->
+    <!-- 4-TAB NAVIGATION HEADER (Desktop Only - Mobile uses floating dock) -->
+    <!-- ====================================================================== -->
+    <nav class="hidden md:flex bg-slate-900/60 border-b border-slate-800 px-6 items-center gap-1 overflow-x-auto">
+        <button data-tab="console" class="tab-btn active px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            <span>Live Automation Console</span>
+        </button>
+        <button data-tab="profiles" class="tab-btn px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>Profile Database</span>
+            <span id="tab-badge-profiles" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono">18</span>
+        </button>
+        <button data-tab="cache" class="tab-btn px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>MCQ Memory Bank</span>
+            <span id="tab-badge-cache" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono">0</span>
+        </button>
+        <button data-tab="settings" class="tab-btn px-4 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+            <span>AI & Extension Settings</span>
+        </button>
+    </nav>
+
+    <!-- ====================================================================== -->
+    <!-- TAB CONTENTS CONTAINER -->
+    <!-- ====================================================================== -->
+    <main class="flex-1 p-4 md:p-6 pb-28 md:pb-8 max-w-7xl w-full mx-auto">
+
+        <!-- ================================================================== -->
+        <!-- TAB 1: LIVE AUTOMATION CONSOLE -->
+        <!-- ================================================================== -->
+        <section id="tab-content-console" class="space-y-6">
+            <!-- Launchpad Card -->
+            <div class="glass-card card-glow rounded-2xl p-4 md:p-6 shadow-xl">
+                <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                    <!-- URL Input Box with 1-Click Paste & Clear -->
+                    <div class="flex-1 relative">
+                        <i data-lucide="link" class="w-5 h-5 text-indigo-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input id="input-form-url" type="url" placeholder="Paste Google Form URL (https://docs.google.com/forms/...)"
+                            class="w-full pl-12 pr-28 py-3 bg-slate-900 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm font-mono transition-all">
+                        <div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                            <button id="btn-clear-url" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors hidden" title="Clear URL">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                            <button id="btn-paste-url" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white font-medium text-xs flex items-center gap-1 border border-indigo-500/30 btn-interactive transition-all cursor-pointer">
+                                <i data-lucide="clipboard" class="w-3.5 h-3.5"></i>
+                                <span>Paste</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Toggles & Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                        <label class="toggle-switch flex-1 sm:flex-none justify-center px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 font-medium flex items-center gap-2">
+                            <input id="toggle-auto-submit" type="checkbox">
+                            <div class="toggle-track shrink-0"></div>
+                            <span>Auto-Submit</span>
+                        </label>
+                        <label class="toggle-switch flex-1 sm:flex-none justify-center px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 font-medium flex items-center gap-2">
+                            <input id="toggle-headless" type="checkbox">
+                            <div class="toggle-track shrink-0"></div>
+                            <span>Headless Mode</span>
+                        </label>
+
+                        <button id="btn-launch-bot" class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-sm flex items-center gap-2 shadow-lg shadow-indigo-500/25 btn-interactive transition-all cursor-pointer">
+                            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                            <span>Launch Autonomous Bot</span>
+                        </button>
+
+                        <button id="btn-abort-bot" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 font-semibold text-sm flex items-center gap-1.5 btn-interactive transition-all hidden cursor-pointer">
+                            <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+                            <span>Stop / Abort</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Forms Quick-Tap Pills -->
+                <div id="recent-forms-wrapper" class="mt-3 flex items-center gap-2 text-xs overflow-x-auto pb-1">
+                    <span class="text-slate-500 shrink-0 font-medium flex items-center gap-1">
+                        <i data-lucide="history" class="w-3.5 h-3.5"></i> Recent:
+                    </span>
+                    <div id="recent-forms-list" class="flex items-center gap-1.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Live Form Completion Progress Bar -->
+                <div id="live-progress-container" class="mt-4 pt-4 border-t border-slate-800/80 hidden">
+                    <div class="flex items-center justify-between text-xs mb-1.5 font-medium">
+                        <span class="flex items-center gap-2 text-indigo-300">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span id="live-progress-label">Form Automation In Progress...</span>
+                        </span>
+                        <span id="live-progress-percent" class="font-mono text-emerald-400 font-bold">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-800">
+                        <div id="live-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 rounded-full transition-all duration-300 shadow-sm" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Live Metrics Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800/80">
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 border-t-2 border-t-indigo-500 card-glow">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                            <span>Total Fields</span>
+                            <i data-lucide="list-checks" class="w-4 h-4 text-indigo-400"></i>
+                        </div>
+                        <div id="stat-total" class="text-2xl font-bold font-mono text-white">0</div>
+                    </div>
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 border-t-2 border-t-sky-500 card-glow">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                            <span>Profile Matched</span>
+                            <i data-lucide="user-check" class="w-4 h-4 text-sky-400"></i>
+                        </div>
+                        <div id="stat-profile" class="text-2xl font-bold font-mono text-sky-400">0</div>
+                    </div>
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 border-t-2 border-t-emerald-500 card-glow">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                            <span>AI MCQs Solved</span>
+                            <i data-lucide="brain" class="w-4 h-4 text-emerald-400"></i>
+                        </div>
+                        <div id="stat-ai" class="text-2xl font-bold font-mono text-emerald-400">0</div>
+                    </div>
+                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 border-t-2 border-t-amber-500 card-glow">
+                        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                            <span>Avg Latency / Total</span>
+                            <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+                        </div>
+                        <div id="stat-latency" class="text-2xl font-bold font-mono text-amber-400">0ms</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Stream Execution Feed -->
+            <div class="glass-card card-glow rounded-2xl p-6 shadow-xl">
+                <!-- Stream Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                            <i data-lucide="activity" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-base text-slate-100">Live Execution Telemetry Stream</h2>
+                            <p class="text-[11px] text-slate-400">Real-time form field parsing, AI solving & instant edit audit</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-clear-stream" class="px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-slate-800 transition-all cursor-pointer">
+                            Clear Feed
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stream Controls & Filter Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 p-2 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <!-- Filter Pills -->
+                    <div class="flex items-center gap-1.5 text-xs overflow-x-auto pb-1 md:pb-0">
+                        <button id="filter-stream-all" class="stream-filter-btn active px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold text-xs transition-all cursor-pointer">All Fields (<span id="count-filter-all">0</span>)</button>
+                        <button id="filter-stream-ai" class="stream-filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 hover:text-slate-200 font-medium text-xs transition-all cursor-pointer">🤖 AI MCQs (<span id="count-filter-ai">0</span>)</button>
+                        <button id="filter-stream-profile" class="stream-filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 hover:text-slate-200 font-medium text-xs transition-all cursor-pointer">👤 Profile (<span id="count-filter-profile">0</span>)</button>
+                        <button id="filter-stream-edited" class="stream-filter-btn px-3 py-1.5 rounded-lg bg-slate-800/80 text-slate-400 hover:text-slate-200 font-medium text-xs transition-all cursor-pointer">✏️ Edited (<span id="count-filter-edited">0</span>)</button>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative w-full sm:w-auto">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="input-search-stream" type="text" placeholder="Search questions..."
+                            class="w-full sm:w-44 pl-8 pr-3 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors font-sans">
+                    </div>
+                </div>
+
+                <div id="stream-container" class="space-y-3 max-h-[520px] overflow-y-auto pr-2">
+                    <div class="text-center py-12 text-slate-500 text-sm">
+                        <i data-lucide="terminal" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+                        <p>No active automation session. Enter a Google Form URL above and click Launch.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- TAB 2: PROFILE DATABASE MANAGER -->
+        <!-- ================================================================== -->
+        <section id="tab-content-profiles" class="space-y-6 hidden">
+            <div class="glass-card rounded-2xl p-6 shadow-xl">
+                <!-- Action Controls Header -->
+                <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6">
+                    <!-- Search Input -->
+                    <div class="flex-1 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="input-profile-search" type="text" placeholder="Search profile by key, label, or aliases..."
+                            class="w-full pl-10 pr-4 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <!-- Category Filter -->
+                    <select id="select-profile-category" class="px-3 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-slate-200 text-sm outline-none">
+                        <option value="">All Categories</option>
+                        <option value="personal">Personal</option>
+                        <option value="academic">Academic</option>
+                        <option value="contact">Contact</option>
+                        <option value="custom">Custom</option>
+                    </select>
+
+                    <!-- Profile Actions -->
+                    <div class="flex items-center gap-2">
+                        <button id="btn-add-profile" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Add Field</span>
+                        </button>
+                        <button id="btn-export-profile" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Export JSON</span>
+                        </button>
+                        <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>Import JSON</span>
+                            <input id="file-import-profile" type="file" accept=".json" class="hidden">
+                        </label>
+                        <button id="btn-reset-profile" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors" title="Reset table to original 18 seed entries">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Table -->
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-900 text-slate-400 text-xs uppercase font-semibold border-b border-slate-800">
+                            <tr>
+                                <th class="py-3 px-4">Field Label & Key</th>
+                                <th class="py-3 px-4">Category</th>
+                                <th class="py-3 px-4">Stored Value</th>
+                                <th class="py-3 px-4">Matched Aliases</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="profile-table-body" class="divide-y divide-slate-800/80">
+                            <tr>
+                                <td colspan="5" class="text-center py-8 text-slate-500">Loading stored profile entries...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- TAB 3: MCQ MEMORY BANK -->
+        <!-- ================================================================== -->
+        <section id="tab-content-cache" class="space-y-6 hidden">
+            <div class="glass-card rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-6">
+                    <div class="flex-1 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="input-cache-search" type="text" placeholder="Search cached academic questions or answers..."
+                            class="w-full pl-10 pr-4 py-2 bg-slate-900 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <button id="btn-clear-cache" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Flush Cache</span>
+                    </button>
+                </div>
+
+                <div id="cache-cards-container" class="space-y-3">
+                    <div class="text-center py-8 text-slate-500">Loading cached Q&A memory items...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- TAB 4: SETTINGS & EXTENSION GUIDE -->
+        <!-- ================================================================== -->
+        <section id="tab-content-settings" class="space-y-6 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Runtime AI Configuration Card -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="cpu" class="w-5 h-5 text-indigo-400"></i>
+                        <h2 class="font-bold text-base text-slate-100">Hybrid AI Engine Parameters</h2>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Ollama Base Endpoint:</label>
+                        <input id="setting-ollama-url" type="text" class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-slate-200 font-mono">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Primary Local Model:</label>
+                            <input id="setting-primary-model" type="text" class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-slate-200 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Fallback Local Model:</label>
+                            <input id="setting-fallback-model" type="text" class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-slate-200 font-mono">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold text-slate-400 mb-1">
+                            <span>Confidence Escalation Threshold:</span>
+                            <span id="label-conf-val" class="font-mono text-indigo-400 font-bold">0.75</span>
+                        </div>
+                        <input id="setting-conf-threshold" type="range" min="0.50" max="0.95" step="0.05" value="0.75" class="w-full accent-indigo-500 cursor-pointer">
+                        <p class="text-[11px] text-slate-500 mt-1">If local 3B model confidence falls below this value, question automatically escalates to Groq/Gemini.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Google Gemini API Key (Optional Free Tier):</label>
+                        <input id="setting-gemini-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-slate-200 font-mono">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Groq Cloud API Key (Optional Llama 3.3 70B):</label>
+                        <input id="setting-groq-key" type="password" placeholder="gsk_..." class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-slate-200 font-mono">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button id="btn-save-settings" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors">
+                            Apply Runtime Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chrome Extension Visual Loading Guide Card -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="puzzle" class="w-5 h-5 text-indigo-400"></i>
+                        <h2 class="font-bold text-base text-slate-100">Load Chrome Extension (In-Tab Auto-Filler)</h2>
+                    </div>
+
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        To auto-fill Google Forms directly within your regular everyday Chrome browser tabs, install the unpacked extension:
+                    </p>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <span class="font-semibold text-slate-200">Open Chrome Extensions:</span>
+                                <p class="text-slate-400 mt-0.5">Type <code class="text-indigo-300">chrome://extensions/</code> in your browser URL bar.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <span class="font-semibold text-slate-200">Enable Developer Mode:</span>
+                                <p class="text-slate-400 mt-0.5">Toggle the "Developer mode" switch in the top-right corner.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <span class="font-semibold text-slate-200">Click "Load unpacked":</span>
+                                <p class="text-slate-400 mt-0.5">Select the folder: <code class="text-indigo-300 bg-slate-950 px-1.5 py-0.5 rounded">AUTO GOOGLE FORM WRITER/chrome_extension</code></p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center shrink-0">4</span>
+                            <div>
+                                <span class="font-semibold text-slate-200">Ready to Use:</span>
+                                <p class="text-slate-400 mt-0.5">Open any Google Form. The floating ⚡ HUD widget will appear in the bottom-right corner.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ====================================================================== -->
+    <!-- INTERACTIVE HUMAN-IN-THE-LOOP (HITL) POPUP MODAL -->
+    <!-- ====================================================================== -->
+    <div id="modal-hitl" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="glass-card bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl shadow-amber-500/10 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                    <h3 class="font-bold text-base text-white">Action Required: Unrecognized Question</h3>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30">Bot Paused</span>
+            </div>
+
+            <div>
+                <p class="text-xs text-slate-400 mb-1">Form Question Label:</p>
+                <div id="hitl-question-text" class="text-sm font-semibold text-slate-100 bg-slate-950 p-3 rounded-xl border border-slate-800"></div>
+            </div>
+
+            <div id="hitl-options-container" class="space-y-2 hidden">
+                <p class="text-xs text-slate-400">Select Option:</p>
+                <div id="hitl-options-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div id="hitl-text-container" class="space-y-1">
+                <label class="block text-xs text-slate-400">Enter Value:</label>
+                <input id="hitl-input-val" type="text" placeholder="Type answer value..." class="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                    <input id="hitl-save-perm" type="checkbox" checked class="accent-indigo-500 w-4 h-4 cursor-pointer">
+                    <span>Save permanently to profile database</span>
+                </label>
+
+                <button id="btn-hitl-submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all">
+                    <span>Submit & Resume Bot</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- FORM VERIFICATION & SUBMISSION APPROVAL MODAL -->
+    <!-- ====================================================================== -->
+    <div id="modal-submission-approval" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="glass-card bg-slate-900 border border-emerald-500/50 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col p-6 shadow-2xl shadow-emerald-500/10 space-y-4">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <div>
+                        <h3 class="font-bold text-base text-white flex items-center gap-2">
+                            <span>Form Verification & Submission Approval</span>
+                        </h3>
+                        <p id="submission-approval-form-title" class="text-xs text-slate-400 font-medium"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="submission-approval-badge" class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-500/30">
+                        All Answers Verified
+                    </span>
+                </div>
+            </div>
+
+            <!-- Mobile Segmented Controller (Visible only on mobile) -->
+            <div class="flex md:hidden items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+                <button id="btn-modal-tab-audit" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold text-center transition-all">
+                    📋 Answers Audit
+                </button>
+                <button id="btn-modal-tab-preview" class="flex-1 py-1.5 rounded-lg text-slate-400 font-medium text-center transition-all">
+                    📸 Visual Preview
+                </button>
+            </div>
+
+            <!-- Content Area: Split View (Answers Audit + Screenshot Preview) -->
+            <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 pr-1">
+                <!-- Left: Answers Verification Audit Table -->
+                <div id="submission-modal-audit-col" class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Answers Correctness Audit</span>
+                            <span class="block text-[10px] text-indigo-300/80 font-medium">Click ✏️ Edit or any row to review & change answers before submitting</span>
+                        </div>
+                        <span id="submission-valid-count" class="text-[11px] text-emerald-400 font-mono"></span>
+                    </div>
+                    <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/60 max-h-[380px] overflow-y-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900/80 sticky top-0 text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="py-2.5 px-2.5 font-medium">#</th>
+                                    <th class="py-2.5 px-2 font-medium">Question</th>
+                                    <th class="py-2.5 px-2 font-medium">Filled Value (Solution)</th>
+                                    <th class="py-2.5 px-2 font-medium">Status / Verification</th>
+                                    <th class="py-2.5 px-2 font-medium text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submission-audit-table-body" class="divide-y divide-slate-800/60 text-slate-300">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Visual Form Screenshot Preview -->
+                <div id="submission-modal-preview-col" class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Visual Form Preview</span>
+                        <span class="text-[11px] text-slate-400">Captured Playwright DOM View</span>
+                    </div>
+                    <div id="submission-preview-img-container" class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/80 max-h-[380px] overflow-y-auto p-1 flex items-center justify-center">
+                        <img id="submission-preview-img" src="" alt="Google Form Visual Preview" class="w-full rounded-lg object-contain object-top shadow">
+                        <div id="submission-preview-placeholder" class="text-xs text-slate-500 p-8 text-center hidden">
+                            Visual preview unavailable or loading...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action Bar -->
+            <div class="flex items-center justify-between border-t border-slate-800 pt-3">
+                <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Safe Submission Guard: Bot will not submit without your explicit consent.</span>
+                </p>
+
+                <div class="flex items-center gap-2.5">
+                    <button id="btn-reject-submission" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition-all">
+                        Keep Unsubmitted
+                    </button>
+
+                    <button id="btn-approve-submission" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/25 transition-all">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Confirm & Submit Form</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- EDIT / RE-SELECT QUESTION ANSWER MODAL -->
+    <!-- ====================================================================== -->
+    <div id="modal-edit-question-answer" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="glass-card bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                    <h3 id="modal-edit-q-title-header" class="font-bold text-sm text-white">Edit / Re-Select Answer</h3>
+                </div>
+                <button id="btn-close-edit-q-modal" class="text-slate-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Question Context Card -->
+            <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span id="modal-edit-q-index" class="text-[10px] uppercase font-mono tracking-wider text-indigo-400 font-semibold"></span>
+                    <span id="modal-edit-q-type-badge" class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 font-mono"></span>
+                </div>
+                <p id="modal-edit-q-text" class="text-xs font-semibold text-slate-100 leading-relaxed"></p>
+                <div class="text-[11px] text-slate-400 flex items-center gap-1 pt-0.5">
+                    <span class="text-slate-500">Current Answer:</span>
+                    <span id="modal-edit-q-current-ans" class="text-amber-400/90 font-mono font-medium truncate"></span>
+                </div>
+            </div>
+
+            <!-- Dynamic Options List Container (For Radio / Checkbox / Dropdown) -->
+            <div id="modal-edit-options-container" class="space-y-2 hidden">
+                <label class="block text-xs font-semibold text-slate-300 flex items-center justify-between">
+                    <span>Select Correct Option:</span>
+                    <span class="text-[10px] text-slate-500 font-normal">Click to re-select</span>
+                </label>
+                <div id="modal-edit-options-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    <!-- Options populated dynamically -->
+                </div>
+                <div class="pt-1">
+                    <button type="button" id="btn-toggle-custom-input" class="text-[11px] text-indigo-400 hover:text-indigo-300 underline font-medium inline-flex items-center gap-1">
+                        <i data-lucide="edit-2" class="w-3 h-3"></i>
+                        <span>Or type a custom text answer...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Freeform Text Input Container (For Text / Number / Paragraph / Date) -->
+            <div id="modal-edit-text-container" class="space-y-2 hidden">
+                <label class="block text-xs font-semibold text-slate-300">Enter Correct Answer:</label>
+                <textarea id="modal-edit-text-input" rows="3" placeholder="Type corrected answer here..." class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors"></textarea>
+            </div>
+
+            <!-- Save Permanent Toggle -->
+            <div class="flex items-center gap-2 pt-1">
+                <input id="modal-edit-save-permanent" type="checkbox" checked class="rounded bg-slate-950 border-slate-800 text-indigo-500 focus:ring-0">
+                <label for="modal-edit-save-permanent" class="text-xs text-slate-400 select-none cursor-pointer">
+                    Save corrected answer permanently to AI Memory Cache & User Profile
+                </label>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
+                <button id="btn-cancel-edit-q" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition-all">
+                    Cancel
+                </button>
+                <button id="btn-save-edit-q" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold text-xs flex items-center gap-2 shadow-lg shadow-indigo-500/25 transition-all">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Apply & Re-Fill on Form</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- ADD/EDIT PROFILE ENTRY MODAL -->
+    <!-- ====================================================================== -->
+    <div id="modal-profile-edit" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="glass-card bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="modal-profile-title" class="font-bold text-base text-white">Add Pre-Defined Profile Field</h3>
+                <button id="btn-close-profile-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Field Key (snake_case):</label>
+                <input id="input-prof-key" type="text" placeholder="e.g. register_number" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 font-mono">
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Display Title:</label>
+                <input id="input-prof-display" type="text" placeholder="e.g. Register Number" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100">
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Field Value:</label>
+                <input id="input-prof-value" type="text" placeholder="e.g. 311521104088" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100">
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Category:</label>
+                <select id="select-prof-category" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100">
+                    <option value="personal">Personal</option>
+                    <option value="academic">Academic</option>
+                    <option value="contact">Contact</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Aliases (comma-separated):</label>
+                <input id="input-prof-aliases" type="text" placeholder="e.g. reg no, reg. no, registration number" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100">
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="btn-save-profile-item" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition-colors">
+                    Save Profile Field
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MOBILE CONNECT & QR CODE MODAL -->
+    <!-- ====================================================================== -->
+    <div id="modal-mobile-connect" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="glass-card bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <h3 class="font-bold text-base text-white">📱 Connect Phone / PWA</h3>
+                </div>
+                <button id="btn-close-mobile-modal" class="text-slate-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="text-center space-y-3">
+                <p class="text-xs text-slate-300">Scan this QR code with your phone camera to open GM FormPilot on mobile:</p>
+                
+                <!-- QR Code Canvas Container -->
+                <div class="bg-white p-3 rounded-2xl inline-block shadow-lg mx-auto">
+                    <canvas id="mobile-qr-canvas" class="rounded-lg w-48 h-48 mx-auto"></canvas>
+                </div>
+
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <span id="mobile-lan-url-display" class="font-mono text-emerald-400 font-semibold truncate select-all">http://detecting...</span>
+                    <button id="btn-copy-mobile-url" class="px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white font-medium border border-indigo-500/30 transition-all shrink-0">
+                        Copy
+                    </button>
+                </div>
+
+                <!-- Direct APK Download Link -->
+                <a href="/static/GM-FormPilot.apk" download="GM-FormPilot.apk" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Download Native APK (13 MB)</span>
+                </a>
+            </div>
+
+            <!-- Mobile Setup Instructions -->
+            <div class="space-y-2 pt-1 border-t border-slate-800 text-xs text-slate-400">
+                <div class="flex items-start gap-2">
+                    <span class="w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center shrink-0 text-[10px]">1</span>
+                    <span>Connect phone to the same Wi-Fi network as this computer.</span>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-400 font-bold flex items-center justify-center shrink-0 text-[10px]">2</span>
+                    <span>Scan QR code with your camera or open Chrome / Safari.</span>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center shrink-0 text-[10px]">3</span>
+                    <span>Tap <b>"Install App"</b> or <b>"Add to Home Screen"</b> to use as a native app!</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- PWA MOBILE INSTALL PROMPT BANNER (Mobile Only) -->
+    <!-- ====================================================================== -->
+    <div id="banner-pwa-install" class="fixed bottom-16 left-3 right-3 z-30 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-900/90 to-slate-900/90 backdrop-blur-lg border border-indigo-500/50 shadow-2xl flex items-center justify-between gap-3 hidden">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow">
+                <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <h4 class="text-xs font-bold text-white">Install GM FormPilot App</h4>
+                <p class="text-[11px] text-slate-300">Fast, offline-ready native mobile experience</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <button id="btn-pwa-install-action" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold text-xs shadow-md transition-all">
+                Install
+            </button>
+            <button id="btn-pwa-install-dismiss" class="p-1.5 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- SCREENSHOT FULLSCREEN LIGHTBOX MODAL -->
+    <!-- ====================================================================== -->
+    <div id="modal-preview-lightbox" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col p-4 hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+                <i data-lucide="zoom-in" class="w-4 h-4 text-emerald-400"></i>
+                <h3 class="font-bold text-sm text-white">Full-Resolution Form Screenshot</h3>
+            </div>
+            <button id="btn-close-lightbox" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-auto flex items-center justify-center p-2">
+            <img id="lightbox-img" src="" alt="Full Screen Preview" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl">
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MOBILE BOTTOM FLOATING NAVIGATION DECK (Google Stitch Cybernetic Pill Dock, md:hidden) -->
+    <!-- ====================================================================== -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-3 left-4 right-4 z-40 bg-[#080e26]/90 backdrop-blur-2xl rounded-full border border-indigo-500/30 shadow-[0_8px_32px_-4px_rgba(2,6,23,0.85),0_0_12px_0_rgba(99,102,241,0.25)] flex items-center justify-around py-2 px-2 safe-area-pb">
+        <button data-tab="console" class="mobile-nav-btn active flex flex-col items-center justify-center bg-indigo-500/20 text-indigo-300 rounded-full px-3.5 py-1 font-semibold transition-all cursor-pointer">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold mt-0.5">Console</span>
+        </button>
+        <button data-tab="profiles" class="mobile-nav-btn flex flex-col items-center justify-center text-slate-400 hover:text-indigo-300 rounded-full px-3.5 py-1 transition-all cursor-pointer">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span class="text-[10px] font-medium mt-0.5">Profile</span>
+        </button>
+        <button data-tab="cache" class="mobile-nav-btn flex flex-col items-center justify-center text-slate-400 hover:text-indigo-300 rounded-full px-3.5 py-1 transition-all cursor-pointer">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span class="text-[10px] font-medium mt-0.5">MCQs</span>
+        </button>
+        <button data-tab="settings" class="mobile-nav-btn flex flex-col items-center justify-center text-slate-400 hover:text-indigo-300 rounded-full px-3.5 py-1 transition-all cursor-pointer">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+            <span class="text-[10px] font-medium mt-0.5">Settings</span>
+        </button>
+    </nav>
+
+    <!-- Frontend Core Application Script -->
+    <script src="/static/app.js?v=20261108_ui_ux_perfection_v6"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
+

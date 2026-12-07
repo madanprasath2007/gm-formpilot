@@ -1,0 +1,38 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+.env
+.venv/
+env/
+venv/
+ENV/
+
+# Database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Browser session persistent data
+browser_session/
+
+# Node & Capacitor Android build artifacts
+node_modules/
+android/app/build/
+android/.gradle/
+android/build/
+*.apk
+static/GM-FormPilot.apk
+
+# Logs
+*.log
+
+# IDE & Editor artifacts
+.vscode/
+.idea/
+.DS_Store
+

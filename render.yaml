@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: gm-formpilot
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: FORCE_HEADLESS
+        value: "true"
+      - key: HOST
+        value: 0.0.0.0
+      - key: OLLAMA_BASE_URL
+        value: ""
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

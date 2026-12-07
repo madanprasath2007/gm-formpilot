@@ -1,0 +1,32 @@
+# OmniForm AI: Autonomous Google Forms Auto-Filler & Hybrid MCQ Solver
+# Core Dependencies - Phase 1 through Phase 6
+
+# Web Framework & ASGI Server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+
+# Asynchronous SQLite Storage
+aiosqlite>=0.20.0
+
+# Data Validation & Settings Management
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+
+# HTTP Client for Local Ollama & Cloud LLM APIs
+httpx>=0.27.0
+
+# High-Performance Fuzzy String Matching for Form Field Aliasing
+rapidfuzz>=3.9.0
+
+# Browser Automation & Headless Chrome Testing
+playwright>=1.46.0
+
+# Environment Variable Parsing
+python-dotenv>=1.0.1
+
+# Real-Time WebSocket Communication for Logs & Live Progress
+websockets>=13.0
+
+
+# Cross-Platform Process & Resource Management
+psutil>=6.0.0
