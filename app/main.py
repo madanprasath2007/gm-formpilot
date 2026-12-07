@@ -1095,40 +1095,44 @@ async def check_system_health() -> HealthCheckResponse:
     has_vision = False
     ollama_error: Optional[str] = None
 
-    tags_url = f"{settings.OLLAMA_BASE_URL.rstrip('/')}/api/tags"
-    try:
-        async with httpx.AsyncClient(timeout=2.5) as client:
-            response = await client.get(tags_url)
-            if response.status_code == 200:
-                ollama_status = HealthStatus.ONLINE
-                data = response.json()
-                raw_models = data.get("models", [])
-                available_models = [m.get("name", "") for m in raw_models if isinstance(m, dict)]
-
-                # Check model availability (partial tag matching for flexibility)
-                def model_matches(target: str, installed_list: List[str]) -> bool:
-                    target_clean = target.strip().lower()
-                    for inst in installed_list:
-                        inst_clean = inst.strip().lower()
-                        if target_clean == inst_clean or inst_clean.startswith(target_clean):
-                            return True
-                    return False
-
-                has_primary = model_matches(settings.PRIMARY_LOCAL_MODEL, available_models)
-                has_fallback = model_matches(settings.FALLBACK_LOCAL_MODEL, available_models)
-                has_vision = model_matches(settings.VISION_LOCAL_MODEL, available_models)
-            else:
-                ollama_status = HealthStatus.DEGRADED
-                ollama_error = f"Ollama HTTP {response.status_code}: {response.text[:128]}"
-    except httpx.ConnectError:
+    if not settings.OLLAMA_BASE_URL or not settings.OLLAMA_BASE_URL.strip():
         ollama_status = HealthStatus.OFFLINE
-        ollama_error = f"Cannot reach Ollama at {settings.OLLAMA_BASE_URL}. Ensure 'ollama serve' is running."
-    except httpx.TimeoutException:
-        ollama_status = HealthStatus.OFFLINE
-        ollama_error = f"Connection timed out after 2.5s while contacting Ollama at {settings.OLLAMA_BASE_URL}"
-    except Exception as exc:
-        ollama_status = HealthStatus.UNHEALTHY
-        ollama_error = f"Unexpected error contacting Ollama: {str(exc)}"
+        ollama_error = "Local Ollama disabled (Cloud AI mode)"
+    else:
+        tags_url = f"{settings.OLLAMA_BASE_URL.rstrip('/')}/api/tags"
+        try:
+            async with httpx.AsyncClient(timeout=2.5) as client:
+                response = await client.get(tags_url)
+                if response.status_code == 200:
+                    ollama_status = HealthStatus.ONLINE
+                    data = response.json()
+                    raw_models = data.get("models", [])
+                    available_models = [m.get("name", "") for m in raw_models if isinstance(m, dict)]
+
+                    # Check model availability (partial tag matching for flexibility)
+                    def model_matches(target: str, installed_list: List[str]) -> bool:
+                        target_clean = target.strip().lower()
+                        for inst in installed_list:
+                            inst_clean = inst.strip().lower()
+                            if target_clean == inst_clean or inst_clean.startswith(target_clean):
+                                return True
+                        return False
+
+                    has_primary = model_matches(settings.PRIMARY_LOCAL_MODEL, available_models)
+                    has_fallback = model_matches(settings.FALLBACK_LOCAL_MODEL, available_models)
+                    has_vision = model_matches(settings.VISION_LOCAL_MODEL, available_models)
+                else:
+                    ollama_status = HealthStatus.DEGRADED
+                    ollama_error = f"Ollama HTTP {response.status_code}: {response.text[:128]}"
+        except httpx.ConnectError:
+            ollama_status = HealthStatus.OFFLINE
+            ollama_error = f"Cannot reach Ollama at {settings.OLLAMA_BASE_URL}. Ensure 'ollama serve' is running."
+        except httpx.TimeoutException:
+            ollama_status = HealthStatus.OFFLINE
+            ollama_error = f"Connection timed out after 2.5s while contacting Ollama at {settings.OLLAMA_BASE_URL}"
+        except Exception as exc:
+            ollama_status = HealthStatus.UNHEALTHY
+            ollama_error = f"Unexpected error contacting Ollama: {str(exc)}"
 
     ollama_health = OllamaHealth(
         status=ollama_status,
@@ -1154,10 +1158,11 @@ async def check_system_health() -> HealthCheckResponse:
         ),
     ]
 
-    # Calculate overall aggregate status
+    # Calculate overall aggregate status (Healthy if DB is healthy and either Ollama OR a Cloud AI provider is ready)
+    any_cloud_configured = any(cp.configured for cp in cloud_providers)
     if db_health.status != HealthStatus.HEALTHY:
         overall_status = HealthStatus.UNHEALTHY
-    elif ollama_status != HealthStatus.ONLINE:
+    elif ollama_status != HealthStatus.ONLINE and not any_cloud_configured:
         overall_status = HealthStatus.DEGRADED
     else:
         overall_status = HealthStatus.HEALTHY

@@ -1393,13 +1393,18 @@
     async function checkSystemHealth() {
         const pulse = document.getElementById("ollama-pulse");
         const selectModel = document.getElementById("select-active-model");
+        const aiEngineLabel = document.getElementById("ai-engine-label");
+        const cloudLabel = document.getElementById("label-cloud-status");
 
         try {
             const resp = await fetch("/api/health");
             const data = await resp.json();
+            const cloudReady = Array.isArray(data.cloud_providers) && data.cloud_providers.some((p) => p.configured);
 
             if (data.ollama && data.ollama.status === "online") {
                 pulse.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shadow-sm shadow-emerald-500";
+                if (aiEngineLabel) aiEngineLabel.textContent = "Ollama:";
+                if (cloudLabel) cloudLabel.textContent = cloudReady ? "Cloud Fallback Active" : "Cloud Fallback Unconfigured";
                 const models = data.ollama.available_models || [];
 
                 selectModel.innerHTML = "";
@@ -1414,19 +1419,27 @@
                 if (models.includes("llama3.2:latest")) selectModel.value = "llama3.2:latest";
                 else if (models.includes("qwen2.5:3b")) selectModel.value = "qwen2.5:3b";
                 else if (models.length > 0) selectModel.value = models[0];
+            } else if (cloudReady) {
+                pulse.className = "w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse shadow-sm shadow-cyan-400";
+                if (aiEngineLabel) aiEngineLabel.textContent = "AI Mode:";
+                if (cloudLabel) cloudLabel.textContent = "Cloud Primary Active";
+                selectModel.innerHTML = `<option value="cloud">Cloud AI (Groq / Gemini)</option>`;
             } else {
-                pulse.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500";
-                selectModel.innerHTML = `<option value="offline">Ollama Offline</option>`;
+                pulse.className = "w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm shadow-amber-500";
+                if (aiEngineLabel) aiEngineLabel.textContent = "AI Mode:";
+                if (cloudLabel) cloudLabel.textContent = "Add API Key in Settings";
+                selectModel.innerHTML = `<option value="offline">No AI Engine Ready</option>`;
             }
         } catch (e) {
             pulse.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500";
-            selectModel.innerHTML = `<option value="offline">Ollama Offline</option>`;
+            if (aiEngineLabel) aiEngineLabel.textContent = "AI Mode:";
+            selectModel.innerHTML = `<option value="offline">Server Offline</option>`;
         }
     }
 
     document.getElementById("select-active-model").addEventListener("change", async (e) => {
         const chosen = e.target.value;
-        if (chosen && chosen !== "offline" && chosen !== "detecting") {
+        if (chosen && chosen !== "offline" && chosen !== "detecting" && chosen !== "cloud") {
             await fetch("/api/settings", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
